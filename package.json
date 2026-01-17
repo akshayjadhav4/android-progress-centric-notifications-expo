@@ -9,9 +9,7 @@
     "ios": "expo run:ios",
     "web": "expo start --web",
     "lint": "expo lint",
-    "open:android": "open -a \"Android Studio\" android",
-    "build:plugin": "tsc --project modules/progress-centric-notifications/plugin/tsconfig.json",
-    "prebuild": "pnpm build:plugin && expo prebuild"
+    "open:android": "open -a \"Android Studio\" android"
   },
   "dependencies": {
     "@expo/vector-icons": "^15.0.3",
@@ -48,6 +46,7 @@
     "eslint": "^9.25.0",
     "eslint-config-expo": "~10.0.0",
     "expo-module-scripts": "^5.0.8",
+    "tsx": "^4.19.2",
     "typescript": "~5.9.2"
   },
   "private": true
