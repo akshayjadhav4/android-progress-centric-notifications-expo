@@ -43,6 +43,12 @@
             "backgroundColor": "#000000"
           }
         }
+      ],
+      [
+        "./modules/progress-centric-notifications/app.plugin.js",
+        {
+          "smallIcons": "./assets/notification-icons/small/"
+        }
       ]
     ],
     "experiments": {

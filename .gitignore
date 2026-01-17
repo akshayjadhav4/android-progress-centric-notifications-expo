@@ -43,3 +43,4 @@ app-example
 /android
 
 /modules/progress-centric-notifications/android/build/
+/modules/progress-centric-notifications/plugin/build/
