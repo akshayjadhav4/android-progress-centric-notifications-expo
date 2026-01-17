@@ -1,19 +1,20 @@
-import { registerWebModule, NativeModule } from 'expo';
+import { PermissionResponse, PermissionStatus } from "expo-modules-core";
 
-import { ChangeEventPayload } from './ProgressCentricNotifications.types';
-
-type ProgressCentricNotificationsModuleEvents = {
-  onChange: (params: ChangeEventPayload) => void;
-}
-
-class ProgressCentricNotificationsModule extends NativeModule<ProgressCentricNotificationsModuleEvents> {
-  PI = Math.PI;
-  async setValueAsync(value: string): Promise<void> {
-    this.emit('onChange', { value });
-  }
-  hello() {
-    return 'Hello world! 👋';
-  }
+export default {
+  async requestPermissionsAsync(): Promise<PermissionResponse> {
+    return {
+      status: PermissionStatus.UNDETERMINED,
+      expires: "never",
+      granted: false,
+      canAskAgain: false,
+    };
+  },
+  async getPermissionsAsync(): Promise<PermissionResponse> {
+    return {
+      status: PermissionStatus.UNDETERMINED,
+      expires: "never",
+      granted: false,
+      canAskAgain: false,
+    };
+  },
 };
-
-export default registerWebModule(ProgressCentricNotificationsModule, 'ProgressCentricNotificationsModule');

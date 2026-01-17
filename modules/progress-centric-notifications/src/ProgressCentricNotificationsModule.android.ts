@@ -1,12 +1,11 @@
-import { NativeModule, requireNativeModule } from 'expo';
+import { requireNativeModule } from "expo";
+import { PermissionResponse } from "expo-modules-core";
 
-import { ProgressCentricNotificationsModuleEvents } from './ProgressCentricNotifications.types';
-
-declare class ProgressCentricNotificationsModule extends NativeModule<ProgressCentricNotificationsModuleEvents> {
-  PI: number;
-  hello(): string;
-  setValueAsync(value: string): Promise<void>;
+declare class ProgressCentricNotificationsModule {
+  requestPermissionsAsync(): Promise<PermissionResponse>;
+  getPermissionsAsync(): Promise<PermissionResponse>;
 }
-
 // This call loads the native module object from the JSI.
-export default requireNativeModule<ProgressCentricNotificationsModule>('ProgressCentricNotifications');
+export default requireNativeModule<ProgressCentricNotificationsModule>(
+  "ProgressCentricNotifications"
+);

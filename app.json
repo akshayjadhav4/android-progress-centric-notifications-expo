@@ -20,7 +20,11 @@
       },
       "edgeToEdgeEnabled": true,
       "predictiveBackGestureEnabled": false,
-      "package": "com.jadhavakshay.androidprogresscentricnotificationsexpo"
+      "package": "com.jadhavakshay.androidprogresscentricnotificationsexpo",
+      "permissions": [
+        "android.permission.POST_NOTIFICATIONS",
+        "android.permission.POST_PROMOTED_NOTIFICATIONS"
+      ]
     },
     "web": {
       "output": "static",
