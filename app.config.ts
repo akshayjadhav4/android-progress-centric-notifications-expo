@@ -1,10 +1,10 @@
 import type { ConfigContext, ExpoConfig } from "expo/config";
-// eslint-disable-next-line import/no-unresolved
+
 import "tsx/cjs";
 
 export default ({ config }: ConfigContext): ExpoConfig => ({
   ...config,
-  name: "android-progress-centric-notifications-expo",
+  name: "Orderly",
   slug: "android-progress-centric-notifications-expo",
   version: "1.0.0",
   orientation: "portrait",
@@ -15,14 +15,14 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
   ios: {
     ...config.ios,
     supportsTablet: true,
+    bundleIdentifier:
+      "com.jadhavakshay.androidprogresscentricnotificationsexpo",
   },
   android: {
     ...config.android,
     adaptiveIcon: {
       backgroundColor: "#E6F4FE",
-      foregroundImage: "./assets/images/android-icon-foreground.png",
-      backgroundImage: "./assets/images/android-icon-background.png",
-      monochromeImage: "./assets/images/android-icon-monochrome.png",
+      foregroundImage: "./assets/images/adaptive-icon.png",
     },
     edgeToEdgeEnabled: true,
     predictiveBackGestureEnabled: false,
@@ -55,6 +55,10 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
       "./modules/progress-centric-notifications/plugin/src/index.ts",
       {
         smallIcons: "./assets/notification-icons/small/",
+        largeIcons: "./assets/notification-icons/large/",
+        trackerIcons: "./assets/notification-icons/tracker/",
+        startIcons: "./assets/notification-icons/start/",
+        endIcons: "./assets/notification-icons/end/",
       },
     ],
   ],
