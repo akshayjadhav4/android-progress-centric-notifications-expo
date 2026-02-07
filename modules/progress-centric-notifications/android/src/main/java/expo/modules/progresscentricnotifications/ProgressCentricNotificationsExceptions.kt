@@ -2,6 +2,14 @@ package expo.modules.progresscentricnotifications
 
 import expo.modules.kotlin.exception.CodedException
 
-class ProgressCentricNotificationsExceptions : CodedException(
-    message = "Notification permission not granted"
+class PermissionDeniedException : CodedException(
+    "PERMISSION_DENIED",
+    "Notification permission not granted. Request permission before showing notifications.",
+    null
+)
+
+class InvalidConfigurationException(field: String) : CodedException(
+    "INVALID_CONFIGURATION",
+    "$field cannot be empty.",
+    null
 )
