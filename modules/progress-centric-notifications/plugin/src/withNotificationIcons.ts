@@ -6,38 +6,41 @@
  * https://github.com/expo/expo/tree/main/packages/%40expo/image-utils
  */
 
-import { ConfigPlugin, withDangerousMod } from '@expo/config-plugins';
-import { generateImageAsync } from '@expo/image-utils';
-import fs from 'node:fs';
-import path from 'node:path';
-import type { DpiMap, IconSizeConfig, PluginConfig } from './types';
+import { ConfigPlugin, withDangerousMod } from "@expo/config-plugins";
+import { generateImageAsync } from "@expo/image-utils";
+import fs from "node:fs";
+import path from "node:path";
+import type { DpiMap, IconSizeConfig, PluginConfig } from "./types";
 
 /**
  * Android res path relative to project root
  */
-const ANDROID_RES_PATH = 'android/app/src/main/res';
+const ANDROID_RES_PATH = "android/app/src/main/res";
 
 /**
  * DPI values for Android drawable folders
  * Based on Android's density buckets
  */
 const DPI_VALUES: DpiMap = {
-  mdpi: { folder: 'drawable-mdpi', scale: 1 },
-  hdpi: { folder: 'drawable-hdpi', scale: 1.5 },
-  xhdpi: { folder: 'drawable-xhdpi', scale: 2 },
-  xxhdpi: { folder: 'drawable-xxhdpi', scale: 3 },
-  xxxhdpi: { folder: 'drawable-xxxhdpi', scale: 4 },
+  mdpi: { folder: "drawable-mdpi", scale: 1 },
+  hdpi: { folder: "drawable-hdpi", scale: 1.5 },
+  xhdpi: { folder: "drawable-xhdpi", scale: 2 },
+  xxhdpi: { folder: "drawable-xxhdpi", scale: 3 },
+  xxxhdpi: { folder: "drawable-xxxhdpi", scale: 4 },
 };
 
 /**
  * Icon size configurations for different icon types
  */
+// Android ProgressStyle icon sizes (dp)
+// Source images should have NO padding - content must fill entire image
+// Official Android docs: start/end = 20dp, tracker = 40x20dp (2:1 ratio)
 const ICON_SIZES: Record<string, IconSizeConfig> = {
-  small: { baseSize: 24, description: 'Small notification icons' },
-  large: { baseSize: 64, description: 'Large notification icons' },
-  tracker: { baseSize: 20, description: 'Tracker icons' },
-  start: { baseSize: 16, description: 'Start icons' },
-  end: { baseSize: 16, description: 'End icons' },
+  small: { baseSize: 24, description: "Small notification icons (status bar)" },
+  large: { baseSize: 64, description: "Large notification icons" },
+  tracker: { baseSize: 40, description: "Tracker icons (moving indicator)" },
+  start: { baseSize: 36, description: "Start/origin icons" },
+  end: { baseSize: 36, description: "End/destination icons" },
 };
 
 /**
@@ -49,14 +52,46 @@ async function getPngFiles(folderPath: string): Promise<string[]> {
   }
 
   const files = await fs.promises.readdir(folderPath);
-  return files.filter((file) => file.toLowerCase().endsWith('.png'));
+  return files.filter((file) => file.toLowerCase().endsWith(".png"));
+}
+
+/**
+ * Validate that a name is a valid Android resource name.
+ * Android resource names must:
+ * - Contain only lowercase a-z, 0-9, or underscore
+ * - Start with a lowercase letter
+ *
+ * Throws an error if invalid - does NOT auto-fix.
+ */
+function validateResourceName(name: string): string {
+  if (!name) {
+    throw new Error(
+      `[progress-centric-notifications] Icon filename cannot be empty`,
+    );
+  }
+
+  if (!/^[a-z]/.test(name)) {
+    throw new Error(
+      `[progress-centric-notifications] Invalid icon filename "${name}": must start with a lowercase letter (a-z)`,
+    );
+  }
+
+  if (!/^[a-z][a-z0-9_]*$/.test(name)) {
+    throw new Error(
+      `[progress-centric-notifications] Invalid icon filename "${name}": can only contain lowercase a-z, 0-9, and underscore`,
+    );
+  }
+
+  return name;
 }
 
 /**
  * Get the icon name from filename (without extension)
+ * Validates that the name is valid for Android resources
  */
 function getIconName(filename: string): string {
-  return path.basename(filename, path.extname(filename));
+  const baseName = path.basename(filename, path.extname(filename));
+  return validateResourceName(baseName);
 }
 
 /**
@@ -66,7 +101,7 @@ async function writeIconToDrawables(
   iconPath: string,
   projectRoot: string,
   iconName: string,
-  baseSize: number
+  baseSize: number,
 ): Promise<void> {
   await Promise.all(
     Object.values(DPI_VALUES).map(async ({ folder, scale }) => {
@@ -79,21 +114,21 @@ async function writeIconToDrawables(
 
       // Generate resized image using expo's image utils
       const { source } = await generateImageAsync(
-        { projectRoot, cacheType: 'progress-centric-notification-icons' },
+        { projectRoot, cacheType: "progress-centric-notification-icons" },
         {
           src: iconPath,
           width: iconSize,
           height: iconSize,
-          resizeMode: 'cover',
-          backgroundColor: 'transparent',
-        }
+          resizeMode: "cover",
+          backgroundColor: "transparent",
+        },
       );
 
       const outputPath = path.resolve(dpiFolderPath, `${iconName}.png`);
       await fs.promises.writeFile(outputPath, source);
 
       console.log(`  [${folder}] ${iconName}.png (${iconSize}x${iconSize})`);
-    })
+    }),
   );
 }
 
@@ -104,12 +139,12 @@ async function processIconFolder(
   folderPath: string | undefined,
   projectRoot: string,
   iconType: string,
-  required: boolean = false
+  required: boolean = false,
 ): Promise<number> {
   if (!folderPath) {
     if (required) {
       throw new Error(
-        `[progress-centric-notifications] ${iconType} icons folder is required but not provided`
+        `[progress-centric-notifications] ${iconType} icons folder is required but not provided`,
       );
     }
     return 0;
@@ -120,11 +155,11 @@ async function processIconFolder(
   if (!fs.existsSync(absoluteFolderPath)) {
     if (required) {
       throw new Error(
-        `[progress-centric-notifications] ${iconType} icons folder not found: ${absoluteFolderPath}`
+        `[progress-centric-notifications] ${iconType} icons folder not found: ${absoluteFolderPath}`,
       );
     }
     console.log(
-      `[progress-centric-notifications] Skipping ${iconType} icons - folder not found: ${folderPath}`
+      `[progress-centric-notifications] Skipping ${iconType} icons - folder not found: ${folderPath}`,
     );
     return 0;
   }
@@ -134,30 +169,30 @@ async function processIconFolder(
   if (pngFiles.length === 0) {
     if (required) {
       throw new Error(
-        `[progress-centric-notifications] No PNG files found in ${iconType} icons folder: ${absoluteFolderPath}`
+        `[progress-centric-notifications] No PNG files found in ${iconType} icons folder: ${absoluteFolderPath}`,
       );
     }
     console.log(
-      `[progress-centric-notifications] Skipping ${iconType} icons - no PNG files found`
+      `[progress-centric-notifications] Skipping ${iconType} icons - no PNG files found`,
     );
     return 0;
   }
 
   const sizeConfig = ICON_SIZES[iconType];
   console.log(
-    `\n[progress-centric-notifications] Processing ${pngFiles.length} ${iconType} icon(s) (${sizeConfig.baseSize}dp base):`
+    `\n[progress-centric-notifications] Processing ${pngFiles.length} ${iconType} icon(s) (${sizeConfig.baseSize}dp base):`,
   );
 
   for (const filename of pngFiles) {
     const iconPath = path.join(absoluteFolderPath, filename);
     const iconName = getIconName(filename);
 
-    console.log(`\n  Processing: ${filename} -> ${iconName}`);
+    console.log(`\n  Processing: ${filename}`);
     await writeIconToDrawables(
       iconPath,
       projectRoot,
       iconName,
-      sizeConfig.baseSize
+      sizeConfig.baseSize,
     );
   }
 
@@ -169,16 +204,18 @@ async function processIconFolder(
  */
 export const withNotificationIcons: ConfigPlugin<PluginConfig> = (
   config,
-  pluginConfig
+  pluginConfig,
 ) => {
   return withDangerousMod(config, [
-    'android',
+    "android",
     async (config) => {
       const projectRoot = config.modRequest.projectRoot;
 
-      console.log('\n========================================');
-      console.log('[progress-centric-notifications] Processing notification icons...');
-      console.log('========================================');
+      console.log("\n========================================");
+      console.log(
+        "[progress-centric-notifications] Processing notification icons...",
+      );
+      console.log("========================================");
 
       let totalIcons = 0;
 
@@ -186,46 +223,46 @@ export const withNotificationIcons: ConfigPlugin<PluginConfig> = (
       totalIcons += await processIconFolder(
         pluginConfig.smallIcons,
         projectRoot,
-        'small',
-        true // required
+        "small",
+        true, // required
       );
 
       // Process optional icon folders
       totalIcons += await processIconFolder(
         pluginConfig.largeIcons,
         projectRoot,
-        'large',
-        false
+        "large",
+        false,
       );
 
       totalIcons += await processIconFolder(
         pluginConfig.trackerIcons,
         projectRoot,
-        'tracker',
-        false
+        "tracker",
+        false,
       );
 
       totalIcons += await processIconFolder(
         pluginConfig.startIcons,
         projectRoot,
-        'start',
-        false
+        "start",
+        false,
       );
 
       totalIcons += await processIconFolder(
         pluginConfig.endIcons,
         projectRoot,
-        'end',
-        false
+        "end",
+        false,
       );
 
-      console.log('\n========================================');
+      console.log("\n========================================");
       console.log(
-        `[progress-centric-notifications] Completed! Processed ${totalIcons} icon(s)`
+        `[progress-centric-notifications] Completed! Processed ${totalIcons} icon(s)`,
       );
-      console.log('========================================\n');
+      console.log("========================================\n");
 
       return config;
     },
   ]);
-}
+};
